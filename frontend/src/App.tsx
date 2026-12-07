@@ -1,11 +1,25 @@
-import { ApiStatus } from './components/common/ApiStatus'
+import { Route, Routes } from 'react-router'
+
+import { RequireAuth } from './components/common/RequireAuth'
+import { AppLayout } from './layouts/AppLayout'
+import { DashboardPage } from './pages/DashboardPage'
+import { LoginPage } from './pages/LoginPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 text-slate-100">
-      <h1 className="text-3xl font-bold tracking-tight">ThreatLens AI</h1>
-      <ApiStatus />
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
+      {/* Everything inside RequireAuth needs a signed-in user. */}
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<DashboardPage />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }
 
