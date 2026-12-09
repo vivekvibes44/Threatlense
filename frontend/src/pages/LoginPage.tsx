@@ -10,8 +10,13 @@ interface LocationState {
 }
 
 function describeLoginError(error: unknown): string {
-  if (isAxiosError(error) && error.response?.status === 401) {
-    return 'Invalid username or password.'
+  if (isAxiosError(error)) {
+    if (error.response?.status === 401) {
+      return 'Invalid username or password.'
+    }
+    if (error.response?.status === 429) {
+      return 'Too many failed attempts. Please wait a few minutes and try again.'
+    }
   }
   return 'Could not sign in. Check your connection and try again.'
 }

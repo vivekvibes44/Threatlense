@@ -88,6 +88,23 @@ describe('authentication and routing', () => {
     expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument()
   })
 
+  it('tells the user when there were too many attempts', async () => {
+    vi.mocked(fetchCurrentUser).mockResolvedValue(null)
+    vi.mocked(login).mockRejectedValue(
+      new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+        status: 429,
+      } as AxiosResponse),
+    )
+    const user = userEvent.setup()
+
+    renderWithProviders(<App />, { route: '/login' })
+    await user.type(await screen.findByLabelText(/username/i), 'nina')
+    await user.type(screen.getByLabelText(/^password$/i), 'a-long-password-1')
+    await user.click(screen.getByRole('button', { name: /sign in/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/too many failed attempts/i)
+  })
+
   it('signs out and returns to the login page', async () => {
     vi.mocked(fetchCurrentUser).mockResolvedValue(analyst)
     vi.mocked(logout).mockResolvedValue(undefined)

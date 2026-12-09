@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.middleware import OriginCheckMiddleware
-from app.api.routes import auth, health, users
+from app.api.routes import auth, audit, health, users
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -17,3 +17,4 @@ app.add_middleware(OriginCheckMiddleware, allowed_origins=settings.allowed_origi
 app.include_router(health.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
+app.include_router(audit.router, prefix="/api")

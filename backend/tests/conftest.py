@@ -15,6 +15,9 @@ from app.main import app as fastapi_app
 from app.models.user import UserRole
 from app.services.users import create_user
 
+from sqlalchemy import select
+
+from app.models.audit_log import AuditLog
 
 @pytest.fixture
 def db_session(tmp_path):
@@ -61,3 +64,15 @@ def login(client):
         )
 
     return _login
+
+@pytest.fixture
+def audit_entries(db_session):
+    """Read audit entries straight from the database, oldest first."""
+
+    def _entries(action=None):
+        statement = select(AuditLog).order_by(AuditLog.id)
+        if action is not None:
+            statement = statement.where(AuditLog.action == action)
+        return list(db_session.scalars(statement))
+
+    return _entries
