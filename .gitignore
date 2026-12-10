@@ -23,3 +23,5 @@ Thumbs.db
 *.db-wal
 *.db-shm
 *.db-journal
+# Keep the template that documents required settings
+!.env.example
