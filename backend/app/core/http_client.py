@@ -8,12 +8,15 @@ from urllib.parse import urlparse
 class ExternalServiceError(Exception):
     """An outside service failed, timed out or returned something unusable."""
 
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
 
 class RateLimitedError(ExternalServiceError):
     def __init__(self, retry_after_seconds: int | None = None) -> None:
-        super().__init__("rate limited by the external service")
+        super().__init__("rate limited by the external service", status_code=429)
         self.retry_after_seconds = retry_after_seconds
-
 
 def request_json(
     method: str,
@@ -50,7 +53,7 @@ def request_json(
             raise RateLimitedError(
                 int(retry_after) if retry_after and retry_after.isdigit() else None
             ) from None
-        raise ExternalServiceError(f"service returned HTTP {exc.code}") from None
+        raise ExternalServiceError(f"service returned HTTP {exc.code}", status_code=exc.code) from None
     except (urllib.error.URLError, OSError) as exc:
         raise ExternalServiceError(f"request failed ({type(exc).__name__})") from None
 

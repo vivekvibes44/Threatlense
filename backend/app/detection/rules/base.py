@@ -1,4 +1,4 @@
-import ipaddress
+from app.core.network import is_internal_ip
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from datetime import datetime, timedelta
@@ -72,9 +72,5 @@ def same_or_null(column: Any, value: Any) -> Any:
 
 
 def is_private_ip(value: str | None) -> bool:
-    if value is None:
-        return False
-    try:
-        return ipaddress.ip_address(value).is_private
-    except ValueError:
-        return False
+    """True for internal addresses (see app.core.network)."""
+    return is_internal_ip(value)

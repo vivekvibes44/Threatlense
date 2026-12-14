@@ -64,6 +64,22 @@ database) -> role check (`require_roles`) -> service -> database -> response sch
 - Administrators read the log through `GET /api/audit-logs` (filters: action, outcome, actor
   username, time range; pagination: `limit`, `offset`).
 
+## Security events (model and normalization implemented)
+
+- `security_events` stores one normalized record per event: type, category, `timestamp` (when it
+  happened) and `ingested_at` (when it was received), source and destination address and port,
+  username, asset, action, status, severity, the original payload (`raw_event`) and extra cleaned
+  fields (`normalized_details`).
+- Normalization (`app/services/normalization.py`) is a pure function with no database access. It
+  maps field-name aliases, converts timestamps to UTC, validates addresses and ports, removes
+  control characters, caps lengths, and derives the category from the event type. Every adjustment
+  is recorded in `normalization_notes`.
+- Events are untrusted input. Malformed events are rejected with a list of reasons and never
+  stored; events over 8 KB are rejected; timestamps more than five minutes in the future are rejected.
+- Ingestion (`app/services/ingestion.py`) stores batches of up to 1000 events in one transaction.
+- Nothing produces events yet (the simulator is Milestone 3.2) and there is no events API yet (3.4).
+
+
 ## Data layer (implemented)
 
 - SQLite with write-ahead logging, foreign keys enforced, applied to every connection.

@@ -25,3 +25,5 @@ Thumbs.db
 *.db-journal
 # Keep the template that documents required settings
 !.env.example
+
+ml_models/
