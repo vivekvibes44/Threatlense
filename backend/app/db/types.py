@@ -1,6 +1,7 @@
+import enum
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, Enum
 from sqlalchemy.engine import Dialect
 from sqlalchemy.types import TypeDecorator
 
@@ -8,6 +9,22 @@ from sqlalchemy.types import TypeDecorator
 def utc_now() -> datetime:
     """Current time as a timezone-aware UTC datetime."""
     return datetime.now(UTC)
+
+
+def string_enum(enum_class: type[enum.Enum], name: str, length: int = 20) -> Enum:
+    """Store an enum as readable text guarded by a CHECK constraint.
+
+    This avoids database-specific enum types, so it works the same on SQLite
+    and PostgreSQL.
+    """
+    return Enum(
+        enum_class,
+        name=name,
+        native_enum=False,
+        length=length,
+        create_constraint=True,
+        values_callable=lambda members: [member.value for member in members],
+    )
 
 
 class UTCDateTime(TypeDecorator[datetime]):

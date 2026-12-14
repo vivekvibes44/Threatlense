@@ -1,0 +1,64 @@
+from datetime import datetime
+from typing import Any
+
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, IPvAnyAddress, field_validator
+
+from app.models.security_event import EventSeverity, EventStatus, EventType
+
+
+class RawEvent(BaseModel):
+    """Structure and types of an incoming event, before cleaning.
+
+    Several source-specific field names are accepted for the same field.
+    Unknown fields are ignored here, but they are still kept in the stored
+    raw_event.
+    """
+
+    model_config = ConfigDict(extra="ignore", hide_input_in_errors=True)
+
+    event_type: EventType = Field(validation_alias=AliasChoices("event_type", "type"))
+    timestamp: datetime = Field(
+        validation_alias=AliasChoices("timestamp", "ts", "time", "@timestamp")
+    )
+    source_ip: IPvAnyAddress | None = Field(
+        default=None, validation_alias=AliasChoices("source_ip", "src_ip", "srcip")
+    )
+    destination_ip: IPvAnyAddress | None = Field(
+        default=None,
+        validation_alias=AliasChoices("destination_ip", "dst_ip", "dest_ip", "dstip"),
+    )
+    source_port: int | None = Field(
+        default=None,
+        ge=0,
+        le=65535,
+        validation_alias=AliasChoices("source_port", "src_port", "sport"),
+    )
+    destination_port: int | None = Field(
+        default=None,
+        ge=0,
+        le=65535,
+        validation_alias=AliasChoices("destination_port", "dst_port", "dest_port", "dport"),
+    )
+    username: str | None = Field(
+        default=None, validation_alias=AliasChoices("username", "user", "account")
+    )
+    asset_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("asset_id", "asset", "host", "hostname"),
+    )
+    action: str | None = None
+    status: EventStatus = Field(
+        default=EventStatus.UNKNOWN, validation_alias=AliasChoices("status", "outcome", "result")
+    )
+    severity: EventSeverity = EventSeverity.INFO
+    details: dict[str, Any] | None = None
+
+    @field_validator("event_type", "status", "severity", mode="before")
+    @classmethod
+    def _ignore_case_and_spaces(cls, value: Any) -> Any:
+        return value.strip().lower() if isinstance(value, str) else value
+
+    @field_validator("source_ip", "destination_ip", mode="before")
+    @classmethod
+    def _strip_spaces(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
