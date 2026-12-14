@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 from app.db.types import UTCDateTime, string_enum, utc_now
 
+BENIGN_LABEL = "benign"  # ground-truth label for normal simulated traffic
 
 class EventType(enum.StrEnum):
     LOGIN_SUCCESS = "login_success"
