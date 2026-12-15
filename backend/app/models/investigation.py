@@ -21,6 +21,10 @@ class EvidenceType(enum.StrEnum):
     OBSERVATION = "observation"
 
 
+class NoteType(enum.StrEnum):
+    NOTE = "note"
+    HYPOTHESIS = "hypothesis"
+
 class Investigation(Base):
     """An analyst's structured work on one incident."""
 
@@ -57,6 +61,12 @@ class InvestigationNote(Base):
     author_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     author_username: Mapped[str] = mapped_column(String(50))
     content: Mapped[str] = mapped_column(Text)
+    note_type: Mapped[NoteType] = mapped_column(
+        string_enum(NoteType, "note_type"), default=NoteType.NOTE
+    )
+    # An analyst's guess about an ATT&CK technique. It is never mixed up with the
+    # "observed" techniques that come from detection rules.
+    mitre_technique: Mapped[str | None] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
 
 
