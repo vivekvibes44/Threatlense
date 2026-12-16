@@ -2,7 +2,7 @@ from collections.abc import Callable
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -82,3 +82,15 @@ def require_roles(*allowed_roles: UserRole) -> Callable[..., User]:
 
 
 require_admin = require_roles(UserRole.ADMINISTRATOR)
+
+class PageParams:
+    """Standard ?limit=&offset= parameters for every list endpoint."""
+
+    def __init__(
+        self, limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)
+    ) -> None:
+        self.limit = limit
+        self.offset = offset
+
+
+Pagination = Annotated[PageParams, Depends()]

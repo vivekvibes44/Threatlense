@@ -3,7 +3,9 @@ from typing import Any
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, IPvAnyAddress, field_validator
 
-from app.models.security_event import EventSeverity, EventStatus, EventType
+from app.models.alert import AlertSource, AlertStatus
+from app.models.enums import AlertSeverity
+from app.models.security_event import EventCategory, EventSeverity, EventStatus, EventType
 
 
 class RawEvent(BaseModel):
@@ -62,3 +64,57 @@ class RawEvent(BaseModel):
     @classmethod
     def _strip_spaces(cls, value: Any) -> Any:
         return value.strip() if isinstance(value, str) else value
+
+
+class EventRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_type: EventType
+    event_category: EventCategory
+    timestamp: datetime
+    ingested_at: datetime
+    source_ip: str | None
+    destination_ip: str | None
+    source_port: int | None
+    destination_port: int | None
+    username: str | None
+    asset_id: str | None
+    action: str | None
+    status: EventStatus
+    severity: EventSeverity
+    normalized_details: dict[str, Any] | None
+    simulation_run_id: int | None
+
+
+class EventAlertRef(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    severity: AlertSeverity
+    status: AlertStatus
+    source_type: AlertSource
+
+
+class EventDetail(EventRead):
+    raw_event: dict[str, Any]
+    alerts: list[EventAlertRef] = Field(default_factory=list)
+
+
+class EventIngestRequest(BaseModel):
+    events: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
+
+
+class RejectedEventRead(BaseModel):
+    index: int
+    errors: list[str]
+
+
+class EventIngestResponse(BaseModel):
+    accepted: int
+    rejected: list[RejectedEventRead]
+    alerts_created: int
+    alerts_updated: int
+    incidents_created: int
+    incidents_updated: int

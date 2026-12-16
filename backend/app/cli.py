@@ -4,11 +4,13 @@ import sys
 
 from app.db.database import SessionLocal
 from app.models.user import UserRole
+from app.services.detection_rules import seed_default_rules
 from app.services.users import (
     UserAlreadyExistsError,
     UserValidationError,
     create_user,
 )
+from app.threat_intel.service import seed_threat_indicators
 
 
 def create_admin(username: str) -> int:
@@ -30,6 +32,15 @@ def create_admin(username: str) -> int:
     return 0
 
 
+def seed_data() -> int:
+    """Add any missing default detection rules and demo threat indicators."""
+    with SessionLocal() as db:
+        rules = seed_default_rules(db)
+        indicators = seed_threat_indicators(db)
+    print(f"Added {rules} detection rule(s) and {indicators} demo indicator(s).")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m app.cli", description="ThreatLens AI administration commands."
@@ -39,9 +50,14 @@ def main(argv: list[str] | None = None) -> int:
         "create-admin", help="Create an administrator (the password is prompted)."
     )
     admin_parser.add_argument("username")
+    subparsers.add_parser(
+        "seed-data", help="Add missing default detection rules and demo threat indicators."
+    )
 
     args = parser.parse_args(argv)
-    return create_admin(args.username)
+    if args.command == "create-admin":
+        return create_admin(args.username)
+    return seed_data()
 
 
 if __name__ == "__main__":
