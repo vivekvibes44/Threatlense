@@ -63,3 +63,11 @@ Work proceeds in small milestones, each verified before the next begins.
 `database_design.md`, `api_documentation.md`, `detection_engine.md`,
 `ml_anomaly_detection.md`, `threat_intelligence.md` and `ai_assistant.md` are written in the
 phase that builds the feature they describe.
+
+## Status update
+
+Backend complete (simulator, ingestion, detection, ML, threat intelligence, correlation, investigations,
+simulated response, AI assistant, WebSocket, audit, tests, documentation).
+Frontend complete for the planned pages; frontend tests added. Remaining: deployment hardening
+(HTTPS, security headers, trusted proxy handling), dependency pinning of indirect packages, optional features
+listed under Limitations in the README.

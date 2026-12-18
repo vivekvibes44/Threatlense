@@ -15,6 +15,20 @@ vi.mock('./services/auth', async (importOriginal) => {
   return { ...actual, fetchCurrentUser: vi.fn(), login: vi.fn(), logout: vi.fn() }
 })
 vi.mock('./services/health', () => ({ fetchHealth: vi.fn() }))
+vi.mock('./hooks/useLiveUpdates', () => ({ useLiveUpdates: () => undefined }))
+vi.mock('./services/threatlens', () => ({
+  dashboardApi: {
+    summary: () =>
+      Promise.resolve({
+        total_events: 0, events_by_category: {}, total_alerts: 0, open_alerts: 0, open_alerts_by_severity: {},
+        critical_alerts: 0, high_alerts: 0, open_incidents: 0, active_simulations: 0,
+        threat_intel_matches: 0, ml_anomalies: 0, pending_response_actions: 0,
+      }),
+    timeline: () => Promise.resolve([]),
+    trends: () => Promise.resolve([]),
+    activity: () => Promise.resolve([]),
+  },
+}))
 
 const analyst: User = {
   id: 2,

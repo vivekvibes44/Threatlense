@@ -131,3 +131,15 @@ The following are planned in later phases (see `development_roadmap.md`):
 - Provider-independent LLM investigation assistant.
 - Real-time updates over WebSockets (authenticated by the same cookie, with an Origin check).
 - An in-process event bus to connect modules without external infrastructure.
+
+## Frontend (implemented)
+
+- React 19 + TypeScript + Vite, routes lazy-loaded; all pages sit inside one auth-guarded layout.
+- Server state lives in TanStack Query. A single WebSocket (`/api/ws`, httpOnly cookie, same origin) delivers
+  small notifications; the client maps each message type to the query keys it makes stale and refetches
+  (debounced 400 ms). Zustand holds only connection state and the bounded live feed (30 messages).
+- Pages: Dashboard, Live events, Simulator, Alerts (+detail), Incidents (+detail with investigation, response and
+  assistant panels), Threat intel and ATT&CK, Detection & ML, Users (admin), Audit log (admin).
+- 401 responses anywhere reset the session (central handler); route guards are a usability feature, the backend
+  enforces all permissions.
+- Limitations: no pagination controls on some small lists, no saved filters, desktop-first layout, no i18n.

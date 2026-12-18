@@ -1,25 +1,33 @@
 # ThreatLens AI
 
-AI-driven cybersecurity intelligence and threat monitoring platform: a SIEM-style
-learning and portfolio project. It is **not** a production security product.
+A SIEM-style security monitoring platform built for learning and as a portfolio project.
+It is **not** a production security product: all traffic is simulated, response actions are
+simulated, and the demo threat-intelligence list is fictional.
 
-**Status:** Phases 1 and 2 (foundation and authentication) are done. Event simulation,
-detection and the other features are planned but **not implemented yet**.
+## What it does
 
-## What works today
+- **Event simulator**: random traffic plus six attack scenarios (brute force, port scan, password
+  spraying, suspicious login, privilege escalation, data exfiltration), bounded to stay light on a small machine.
+- **Ingestion**: events are validated and normalized (aliases, UTC, control characters removed, original kept).
+- **Detection**: seven configurable rules plus an Isolation Forest anomaly detector with held-out evaluation.
+- **Alerts and incidents**: repeated detections merge into one alert; related alerts are grouped into an
+  incident with a plain-language reason for every link.
+- **Threat intelligence and MITRE ATT&CK**: a local demo list, optional VirusTotal / AbuseIPDB / OTX lookups
+  (cached, rate-limit aware, public addresses only). Observed techniques and analyst hypotheses are kept apart.
+- **Investigations**: notes, evidence, hypotheses and a merged timeline per incident.
+- **Simulated response with four-eyes approval**: the person who proposes an action cannot approve it, and
+  nothing real is ever changed.
+- **Optional AI assistant** (off by default): writes explanations only; it has no tools and cannot act.
+- **Live dashboard** over WebSocket, an audit log, login throttling and two roles (Administrator, Security Analyst).
 
-- Login with username and password (Argon2 hashing; JWT in an `httpOnly` cookie)
-- Two roles (Administrator, Security Analyst) enforced by the backend
-- Administrator-only user management API (`/api/users`)
-- React app with login page, protected routes and a shared layout
+## Stack
 
-## Prerequisites
+FastAPI, SQLAlchemy 2, Alembic, SQLite, Pydantic, PyJWT, Argon2, scikit-learn, WebSockets.
+React 19, TypeScript, Vite, Tailwind, TanStack Query, Zustand, Recharts. Tests: Pytest, Vitest, Testing Library.
 
-- Python 3.12
-- Node.js 22.22 or newer (and npm)
-- Git
+## Setup (Windows PowerShell)
 
-## Backend setup (PowerShell)
+Prerequisites: Python 3.12, Node.js 22.22 or newer, Git.
 
 ```powershell
 cd backend
@@ -27,30 +35,13 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 Copy-Item .env.example .env
-```
-
-Generate a secret and paste it into `.env` as the value of `JWT_SECRET_KEY`
-(never commit `.env`):
-
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
-
-Create the database, the first administrator (the password is prompted, never stored
-in code), and start the API:
-
-```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste the result as JWT_SECRET_KEY in .env
 alembic upgrade head
-python -m app.cli create-admin <username>
+python -m app.cli create-admin <username>                       # the password is prompted
 uvicorn app.main:app --reload --reload-dir app
 ```
 
-- Health check: http://127.0.0.1:8000/api/health
-- Interactive API docs: http://127.0.0.1:8000/docs
-
-Run backend commands from the `backend/` folder.
-
-## Frontend setup
+In a second terminal:
 
 ```powershell
 cd frontend
@@ -58,40 +49,44 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 (the port is fixed) and sign in. The dev server proxies
-`/api` requests to the backend, so start the backend first.
+Open http://localhost:5173 (the port is fixed) and sign in. Rules and demo indicators are loaded at start-up.
+API documentation: http://127.0.0.1:8000/docs
+
+Optional features are configured in `backend/.env`: `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` for the assistant;
+`VIRUSTOTAL_API_KEY`, `ABUSEIPDB_API_KEY`, `OTX_API_KEY` for external lookups.
+
+## Trying it
+
+1. Users: create an analyst account.
+2. Simulator: generate baseline history, then run an attack scenario.
+3. Dashboard and Live events update as events arrive.
+4. Alerts, then Incidents: read why alerts were grouped, open an investigation, propose a response.
+5. Sign in as the second user and approve it. Self-approval is refused by the backend.
+6. Detection & ML: train the model on the baseline and read the evaluation.
+7. Audit log: every step above is recorded.
 
 ## Tests
 
 ```powershell
-cd backend
-pytest
-
-cd ..\frontend
-npm test
+cd backend ; pytest
+cd ..\frontend ; npm test
 ```
 
-## Current limitations
+## Documentation
 
-- Logout removes the cookie, but tokens are not revoked server-side before they expire.
-- Only the dashboard placeholder page exists.
-- The IP address is the direct peer's. Behind a reverse proxy it is the proxy's address; trusted
-  proxy handling is needed before deployment. In local development every request comes from 127.0.0.1.
-- An audit entry is written right after the action, in a separate transaction, so a crash between
-  the two could lose an entry. Nothing in the application edits or deletes entries, but a person
-  with database access could.
-- A lockout can be used to annoy a known user from the attacker's own address.
-- A password made only of username-style characters, typed into the username box, would still be logged.
+See `docs/`: architecture, database design, API, detection engine, ML anomaly detection,
+threat intelligence, AI assistant and the development roadmap.
 
-## Audit log and login throttling (implemented)
+## Security notes
 
-- Logins (success, failure, blocked), logouts, user creation and denied access are recorded in
-  the append-only `audit_logs` table: when, which action, outcome, who (id and username), the
-  caller's IP address, and optional non-secret details.
-- Attempted usernames that do not look like valid usernames are stored as `(invalid)`, so a
-  password typed into the username box never reaches the log.
-- Login throttling counts recent failures from the audit log: 5 per username and IP, and 20 per IP
-  (across usernames), within 15 minutes. A blocked attempt gets HTTP 429 with `Retry-After`. A
-  successful login resets the per-username count. All limits are settings.
-- Administrators read the log through `GET /api/audit-logs` (filters: action, outcome, actor
-  username, time range; pagination: `limit`, `offset`).
+Session in an httpOnly SameSite=Strict cookie, Origin checks on state-changing requests and on WebSockets,
+Argon2 password hashing, roles enforced by the backend, login throttling, secret redaction in logs,
+untrusted event and AI data handled as data. Route guards in the browser are for usability only.
+
+## Limitations
+
+- Simulated data only; ML metrics describe the pipeline, not performance on real traffic.
+- SQLite and an in-process event bus: a single-instance design.
+- No token revocation before expiry, no HTTPS or proxy handling, API docs are public in development.
+- No password reset, MFA, or user disable/edit screen; no report export.
+- Rules use fixed thresholds and UTC business hours.
