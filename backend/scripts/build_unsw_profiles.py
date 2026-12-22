@@ -14,7 +14,7 @@ for path in sys.argv[1:]:
             if len(r) < 49 or not r[28].strip().isdigit():
                 continue
             category = r[47].strip().rstrip("s") if r[48].strip() == "1" else "Normal"
-            category = {"Exploit": "Exploits", "Fuzzer": "Fuzzers"}.get(category, category) or "Generic"
+            category = {"Exploit": "Exploits", "Fuzzer": "Fuzzers", "Analysi": "Analysis"}.get(category, category) or "Generic"
             flows = windows[(category, r[0], int(r[28]) // 60)]
             if len(flows) >= 300:
                 continue

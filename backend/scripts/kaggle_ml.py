@@ -160,8 +160,33 @@ def replay(paths, limit):
             print(f"Replayed {stored:,} events")
 
 
+def score_unseen(paths):
+    """Score the active model on files it was not trained on. Saves nothing."""
+    from app.detection.ml import service
+
+    with SessionLocal() as db:
+        metadata = db.scalar(select(MLModelMetadata).where(MLModelMetadata.is_active))
+        if metadata is None:
+            sys.exit("No active trained model found.")
+        trained = service._load(metadata)
+    if trained is None:
+        sys.exit("No active trained model found.")
+    flows = read_flows(paths)
+    attacks = {f.id: f.attack for f in flows if f.attack}
+    windows = build_windows(flows, get_settings().ml_window_seconds)
+    off_hours = FEATURE_NAMES.index("off_hours_ratio")
+    labels = []
+    for window in windows:
+        window.values[off_hours] = 0.0
+        found = Counter(attacks[i] for i in window.event_ids if i in attacks)
+        labels.append(found.most_common(1)[0][0] if found else BENIGN_LABEL)
+    scores = [float(s) for s in ml_model.score(trained, np.array([w.values for w in windows]))]
+    flagged = [ml_model.is_anomaly(trained, s) for s in scores]
+    print(f"\nVersion {metadata.version} on unseen data:")
+    print(evaluate_predictions(labels, flagged, scores))
+
 parser = argparse.ArgumentParser()
-parser.add_argument("command", choices=["train", "replay"])
+parser.add_argument("command", choices=["train", "replay", "test"])
 parser.add_argument("files", nargs="+")
 parser.add_argument("--contamination", type=float, default=0.02)
 parser.add_argument("--trees", type=int, default=100)
@@ -170,4 +195,4 @@ args = parser.parse_args()
 if args.command == "train":
     train(args.files, args.contamination, args.trees)
 else:
-    replay(args.files, args.limit)
+    replay(args.files, args.limit) if args.command == "replay" else score_unseen(args.files)
