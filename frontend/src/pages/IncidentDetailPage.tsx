@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 
-import { AssistantPanel } from '../components/AssistantPanel'
 import { InvestigationPanel } from '../components/InvestigationPanel'
 import { ResponsePanel } from '../components/ResponsePanel'
 import {
@@ -98,6 +97,7 @@ export function IncidentDetailPage() {
             </ul>
           </Card>
 
+
           <InvestigationPanel incident={incident} />
         </div>
 
@@ -125,7 +125,7 @@ export function IncidentDetailPage() {
           </Card>
 
           <ResponsePanel incident={incident} />
-          <AssistantPanel incidentId={incident.id} />
+          
         </div>
       </div>
     </section>

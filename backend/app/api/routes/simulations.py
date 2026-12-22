@@ -14,6 +14,7 @@ from app.simulator.manager import (
     list_runs,
     simulation_manager,
 )
+from app.simulator import unsw
 from app.simulator.scenarios import SCENARIO_INFO, SCENARIO_KEYS
 
 router = APIRouter(
@@ -30,7 +31,7 @@ Manager = Annotated[SimulationManager, Depends(get_manager)]
 
 @router.get("/scenarios", response_model=list[ScenarioRead])
 def list_scenarios() -> list[dict[str, Any]]:
-    return [{"key": key, **SCENARIO_INFO[key]} for key in SCENARIO_KEYS]
+    return [{"key": key, **SCENARIO_INFO[key]} for key in SCENARIO_KEYS] + unsw.info()
 
 
 @router.get("", response_model=Page[SimulationRunRead])

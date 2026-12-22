@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from app.models.security_event import BENIGN_LABEL
+from app.simulator import unsw
 from app.simulator.generator import SimEvent, ephemeral_port
 from app.simulator.profiles import (
     ATTACKER_POOLS,
@@ -232,6 +233,8 @@ SCENARIO_INFO: dict[str, dict[str, Any]] = {
 
 def build_scenario(key: str, rng: random.Random, now: datetime) -> list[SimEvent]:
     """The events of one attack, oldest first. Their timestamps are all in the past."""
+    if key in unsw.keys():
+        return unsw.build(key, rng, now)
     if key not in SCENARIOS:
         raise ValueError(f"Unknown scenario: {key}")
     return SCENARIOS[key](rng, now)

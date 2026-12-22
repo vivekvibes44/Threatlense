@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 
+import { AssistantWidget } from '../components/AssistantWidget'
+
 import { useCurrentUser, useLogout } from '../hooks/useAuth'
 import { useLiveUpdates } from '../hooks/useLiveUpdates'
 import { useLiveStore } from '../store/live'
@@ -14,7 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/alerts', label: 'Alerts' },
   { to: '/incidents', label: 'Incidents' },
   { to: '/threat-intel', label: 'Threat intel' },
-  { to: '/detection', label: 'Detection & ML' },
+  { to: '/detection', label: 'Incident Detection' },
   { to: '/users', label: 'Users', adminOnly: true },
   { to: '/audit', label: 'Audit log', adminOnly: true },
 ]
@@ -77,8 +79,9 @@ export function AppLayout() {
           ))}
         </nav>
 
-        <main className="flex-1 p-4 md:p-6">
+        <main className="flex-1 p-4 pb-20 md:p-6 md:pb-20">
           <Outlet />
+          <AssistantWidget />
         </main>
       </div>
     </div>

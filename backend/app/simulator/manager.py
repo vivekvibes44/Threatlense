@@ -20,6 +20,7 @@ from app.services.audit import SIMULATION_START, SIMULATION_STOP, record_event
 from app.services.ingestion import ingest_events, prune_events
 from app.services.pipeline import process_events
 from app.simulator.generator import SimEvent, backfill_batches, benign_events
+from app.simulator import unsw
 from app.simulator.scenarios import SCENARIO_KEYS, build_scenario
 
 logger = logging.getLogger(__name__)
@@ -148,7 +149,7 @@ class SimulationManager:
         actor: User,
         ip_address: str | None,
     ) -> SimulationRun:
-        if mode == SimulationMode.SCENARIO and scenario not in SCENARIO_KEYS:
+        if mode == SimulationMode.SCENARIO and scenario not in (*SCENARIO_KEYS, *unsw.keys()):
             raise SimulationError("Unknown scenario")
         config = build_config(requested_config, mode)
 
@@ -288,8 +289,8 @@ class SimulationManager:
                         and not queue
                         and rng.random() < config["attack_probability"]
                     ):
-                        queue.extend(build_scenario(rng.choice(SCENARIO_KEYS), rng, utc_now()))
-                    for _ in range(min(SCENARIO_EVENTS_PER_TICK, len(queue))):
+                        queue.extend(build_scenario(rng.choice((*SCENARIO_KEYS, *unsw.keys())), rng, utc_now()))
+                    for _ in range(min(unsw.burst(queue, SCENARIO_EVENTS_PER_TICK), len(queue))):
                         batch.append(queue.popleft())
                     batch = batch[: max(0, config["max_events"] - generated)]
 

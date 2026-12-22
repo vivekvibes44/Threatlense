@@ -145,6 +145,7 @@ describe('pages', () => {
     renderWithProviders(<App />, { route: '/incidents/3' })
 
     expect(await screen.findByText(/same source address/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /open ai assistant/i }))
     expect(await screen.findByText(/the assistant is off/i)).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: /open investigation/i }))
     expect(investigationsApi.open).toHaveBeenCalledWith(3)

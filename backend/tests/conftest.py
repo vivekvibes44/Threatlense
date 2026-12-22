@@ -1,3 +1,7 @@
+import os
+
+os.environ["LLM_PROVIDER"] = "disabled"  # before the app reads .env
+
 import itertools
 import os
 

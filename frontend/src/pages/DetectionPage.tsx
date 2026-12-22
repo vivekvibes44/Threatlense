@@ -65,7 +65,7 @@ export function DetectionPage() {
   return (
     <section>
       <PageHeader
-        title="Detection & machine learning"
+        title="Incident Detection"
         subtitle={isAdmin ? 'Tune the rules and review the anomaly model.' : 'Read-only view. Only administrators can change rules or models.'}
       />
 

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 
-import { AssistantPanel } from '../components/AssistantPanel'
 import {
   Badge, Button, Card, Empty, ErrorBox, JsonBlock, Loading, PageHeader, SeverityBadge, StatusBadge, formatTime,
 } from '../components/ui'
@@ -101,6 +100,7 @@ export function AlertDetailPage() {
             </dl>
           </Card>
 
+
           <Card title={`Events (${alert.events.length})`}>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -168,7 +168,7 @@ export function AlertDetailPage() {
             <Enrichment data={alert.enrichment} />
           </Card>
 
-          <AssistantPanel alertId={alert.id} />
+          
         </div>
       </div>
     </section>

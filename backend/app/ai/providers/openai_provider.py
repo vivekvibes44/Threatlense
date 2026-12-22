@@ -24,6 +24,7 @@ class OpenAIProvider(LLMProvider):
             "max_completion_tokens" if self._base_url == OFFICIAL_BASE_URL else "max_tokens"
         )
         headers = {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
+        headers["User-Agent"] = "ThreatLensAI/1.0"
         body = request_json(
             "POST",
             f"{self._base_url}/chat/completions",

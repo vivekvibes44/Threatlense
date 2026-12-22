@@ -410,7 +410,7 @@ def start_scenario(client, **config):
 
 def test_an_analyst_can_run_a_scenario_through_the_api(analyst_client, use_test_manager, await_run):
     scenarios = analyst_client.get("/api/simulations/scenarios").json()
-    assert {s["key"] for s in scenarios} == set(SCENARIO_INFO) and all(s["expected_rules"] for s in scenarios)
+    assert {s["key"] for s in scenarios} >= set(SCENARIO_INFO) and all(s["expected_rules"] for s in scenarios)
 
     started = start_scenario(analyst_client)
     assert started.status_code == 201 and started.json()["status"] == "running"

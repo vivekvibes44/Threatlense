@@ -288,5 +288,5 @@ def test_the_openai_adapter_uses_the_right_token_parameter(monkeypatch, base_url
     assert response.text == "Hi"
     assert captured["url"].endswith("/chat/completions")
     assert captured["body"][token_parameter] == 50
-    assert captured["headers"] == {}  # no key, so no Authorization header
+    assert "Authorization" not in captured["headers"]  # no key, so no Authorization header
     assert [m["role"] for m in captured["body"]["messages"]] == ["system", "user"]
