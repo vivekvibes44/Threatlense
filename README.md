@@ -58,11 +58,11 @@ Optional features are configured in `backend/.env`: `LLM_PROVIDER`, `LLM_MODEL`,
 ## Trying it
 
 1. Users: create an analyst account.
-2. Simulator: generate baseline history, then run an attack scenario.
+2. Simulator: run an attack scenario.
 3. Dashboard and Live events update as events arrive.
 4. Alerts, then Incidents: read why alerts were grouped, open an investigation, propose a response.
 5. Sign in as the second user and approve it. Self-approval is refused by the backend.
-6. Detection & ML: train the model on the baseline and read the evaluation.
+6. Detection & ML: review the UNSW-NB15 model. To train and replay it, put the raw CSV files in backend/data and run `python -m scripts.kaggle_ml train|replay <files>`.
 7. Audit log: every step above is recorded.
 
 ## Tests

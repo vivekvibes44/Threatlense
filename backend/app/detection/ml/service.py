@@ -194,6 +194,8 @@ def evaluate_again(db: Session, metadata: MLModelMetadata) -> MLModelMetadata:
     if trained is None:
         raise ModelTrainingError("The model file is missing or unreadable")
     window_seconds = int(metadata.parameters["window_seconds"])
+    if metadata.parameters.get("source"):
+        raise ModelTrainingError("This model was evaluated on its own dataset. Re-run the training script.")
     cutoff = datetime.fromisoformat(metadata.parameters["training_cutoff"])
     metadata.metrics = _evaluate(trained, _labelled_windows(db, window_seconds), cutoff)
     db.commit()

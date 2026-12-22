@@ -27,3 +27,6 @@ Thumbs.db
 !.env.example
 
 ml_models/
+
+app.log
+backend/data/

@@ -56,24 +56,7 @@ export function SimulatorPage() {
         ))}
       </div>
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-2">
-        <Card title="Baseline history (for machine learning)">
-          <p className="mb-3 text-sm text-slate-300">
-            Loads two hours of normal activity at once. Train the anomaly model on it from the Detection page.
-          </p>
-          <Button
-            variant="primary"
-            disabled={Boolean(active) || start.isPending}
-            onClick={() =>
-              start.mutate({
-                mode: 'random', events_per_tick: 0, attack_probability: 0,
-                backfill_minutes: 120, backfill_events_per_minute: 10,
-              })
-            }
-          >
-            Generate baseline history
-          </Button>
-        </Card>
+      <div className="mb-6">
         <Card title="Continuous random traffic">
           <div className="mb-3 grid grid-cols-2 gap-3">
             <Field label="Attack chance per second">
